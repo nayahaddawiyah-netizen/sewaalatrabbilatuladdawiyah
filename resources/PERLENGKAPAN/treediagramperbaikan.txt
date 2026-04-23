@@ -1,0 +1,108 @@
+ABSENSI_SISWA/
+│
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   │
+│   │   │   ├── Auth/
+│   │   │   │   ├── ControllerAuthloginhistory.php
+│   │   │   │   ├── ControllerAuthUser.php
+│   │   │   │   └── ControllerAuthAnggota.php
+│   │   │   │
+│   │   │   ├── Dashboard/
+│   │   │   │   ├── ControllerDashboardAdmin.php (Statistik global)
+│   │   │   │   ├── ControllerDashboardGuru.php  (Statistik kelas yg diajar)
+│   │   │   │   └── ControllerDashboardSiswa.php (Statistik kehadiran pribadi)
+│   │   │   │
+│   │   │   ├── Master/                          (Kelola oleh ADMIN)
+│   │   │   │   ├── ControllerSiswa.php          ← Table: siswa
+│   │   │   │   ├── ControllerGuru.php           ← Table: admin (Role: Guru)
+│   │   │   │   ├── ControllerKelas.php          ← Table: kelas
+│   │   │   │   ├── ControllerPolaJadwal.php     ← Table: polajadwal
+│   │   │   │   └── ControllerStatusAbsen.php    ← Table: status_absen
+│   │   │   │
+│   │   │   ├── Presensi/                        (Kelola oleh GURU)
+│   │   │   │   ├── ControllerInputAbsen.php     ← Table: kehadiran & detilkehadiran
+│   │   │   │   └── ControllerRekapKelas.php
+│   │   │   │
+│   │   │   ├── SiswaZona/                       (Akses oleh SISWA)
+│   │   │   │   └── ControllerAbsenMandiri.php   ← Table: absen (Jika pakai QR/Selfie)
+│   │   │   │
+│   │   │   └── Landing/
+│   │   │       └── ControllerLanding.php
+│   │   │
+│   │   └── Middleware/
+│   │       ├── RoleMiddleware.php               (Gatekeeper: Admin/Guru/Siswa)
+│   │       └── CheckJadwalMiddleware.php        (Cek jam absen sesuai polajadwal)
+│   │
+│   ├── Models/
+│   │   ├── ModelUser.php                        ← Table: admin
+│   │   ├── ModelSiswa.php                       ← Table: siswa
+│   │   ├── ModelKelas.php                       ← Table: kelas
+│   │   ├── ModelAbsen.php                       ← Table: absen
+│   │   ├── ModelKehadiran.php                   ← Table: kehadiran
+│   │   ├── ModelDetilKehadiran.php              ← Table: detilkehadiran
+│   │   ├── ModelPolaJadwal.php                  ← Table: polajadwal
+│   │   └── ModelStatusAbsen.php                 ← Table: status_absen
+│   │
+│   └── Services/
+│       └── NotifikasiAbsenService.php           (Kirim peringatan jika belum absen)
+│
+├── public/
+│   ├── dist/                                    ← AdminLTE
+│   ├── fotoupload/
+│   │   ├── guru/
+│   │   └── siswa/
+│   └── uploads/
+│       └── bukti_izin/                          (Surat dokter/Sakit)
+│
+├── resources/
+│   ├── views/
+│   │   ├── layouts/
+│   │   │   ├── appadmin.blade.php
+│   │   │   ├── appguru.blade.php
+│   │   │   └── appsiswa.blade.php
+│   │   │
+│   │   ├── landing/                             (PUBLIC - Akses Semua)
+│   │   │   ├── home.blade.php           (Banner Utama, Statistik Real-time, & Status Absen)
+│   │   │   ├── panduan.blade.php        (Langkah-langkah penggunaan bagi Siswa & Guru)
+│   │   │   ├── kontak.blade.php         (Formulir pesan & link WhatsApp Admin)
+│   │   │   ├── tentang.blade.php        (Visi Misi & Profil Singkat Sekolah)
+│   │   │   ├── agenda.blade.php         (Kalender Akademik: Libur, Ujian, & Jadwal Sekolah)
+│   │   │   ├── pengumuman.blade.php     (Daftar berita penting & Ticker text berjalan)
+│   │   │   ├── faq.blade.php            (Tanya Jawab seputar kendala teknis aplikasi)
+│   │   │   └── cek_kehadiran.blade.php  (Fitur pencarian cepat kehadiran via NIS)
+│   │   │
+│   │   ├── admin/                               (FULL CONTROL)
+│   │   │   ├── user_management/                 (Kelola Admin & Guru)
+│   │   │   ├── data_siswa/                      (CRUD Siswa & Kelas)
+│   │   │   ├── konfigurasi_jadwal/              (Setting Jam Masuk/Pulang)
+│   │   │   └── laporan_global/                  (Cetak semua record)
+│   │   │
+│   │   ├── guru/                                (INPUT & MONITORING)
+│   │   │   ├── presensi/
+│   │   │   │   ├── index.blade.php              (Pilih Kelas)
+│   │   │   │   └── input.blade.php              (Checklist: Hadir, Izin, Sakit, Alpa)
+│   │   │   └── rekap_harian/
+│   │   │
+│   │   ├── siswa/                               (ONLY ABSEN & VIEW)
+│   │   │   ├── dashboard.blade.php              (Lihat sisa Alpa/Izin)
+│   │   │   ├── form_absen.blade.php             (Tombol absen jika jam masuk tiba)
+│   │   │   └── riwayat.blade.php                (Daftar kehadiran pribadi)
+│   │   │
+│   │   ├── auth/   
+│   │   │   ├── loginuser.blade.php
+│   │   │   ├── loginsiswa.blade.php
+│   │   │   └── registersiswa.blade.php
+│   │   │
+│   │   └── errors/   ← (GLOBAL ERROR HANDLER)
+│   │       ├── 404.blade.php
+│   │       ├── 403.blade.php
+│   │       └── 500.blade.php
+│   │
+├── routes/
+│   └── web.php
+│
+├── storage/
+├── tests/
+└── .env
