@@ -9,21 +9,17 @@ use App\Models\Penyewa;
 
 class PenyewaAuthController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | FORM LOGIN PENYEWA
-    |--------------------------------------------------------------------------
-    */
+    // =====================
+    // VIEW LOGIN
+    // =====================
     public function login()
     {
         return view('auth.loginpenyewa');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | PROSES LOGIN PENYEWA
-    |--------------------------------------------------------------------------
-    */
+    // =====================
+    // PROSES LOGIN
+    // =====================
     public function prosesLogin(Request $request)
     {
         $request->validate([
@@ -37,40 +33,44 @@ class PenyewaAuthController extends Controller
             return back()->with('error', 'Username tidak ditemukan');
         }
 
+        // ❗ CEK STATUS
+        if ($penyewa->status == 'pending') {
+            return back()->with('error', 'Akun masih menunggu persetujuan admin');
+        }
+
+        if ($penyewa->status == 'ditolak') {
+            return back()->with('error', 'Akun Anda ditolak');
+        }
+
         if (!Hash::check($request->password, $penyewa->password)) {
             return back()->with('error', 'Password salah');
         }
 
-        // SIMPAN SESSION PENYEWA
         session([
             'penyewa_id' => $penyewa->id,
             'nama' => $penyewa->nama,
             'username' => $penyewa->username
         ]);
 
-        return redirect()->route('zonaPenyewa.dashboard');
+        return redirect('/zona-penyewa/dashboard');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | FORM REGISTER PENYEWA
-    |--------------------------------------------------------------------------
-    */
+    // =====================
+    // VIEW REGISTER
+    // =====================
     public function register()
     {
         return view('auth.registerpenyewa');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | PROSES REGISTER PENYEWA
-    |--------------------------------------------------------------------------
-    */
+    // =====================
+    // PROSES REGISTER
+    // =====================
     public function storeRegister(Request $request)
     {
         $request->validate([
             'nama' => 'required',
-            'username' => 'required|unique:penyewa,username',
+            'username' => 'required|unique:penyewa',
             'no_hp' => 'nullable',
             'password' => 'required|min:6|confirmed'
         ]);
@@ -80,23 +80,18 @@ class PenyewaAuthController extends Controller
             'username' => $request->username,
             'no_hp' => $request->no_hp,
             'password' => Hash::make($request->password),
+            'status' => 'pending' // 🔥 INI PENTING
         ]);
-
         return redirect()->route('auth.penyewa.login')
-            ->with('success', 'Pendaftaran berhasil, silakan login');
+            ->with('success', 'Registrasi berhasil! Menunggu persetujuan admin.');
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | LOGOUT PENYEWA
-    |--------------------------------------------------------------------------
-    */
-
-public function logout()
-{
-    session()->forget(['penyewa_id', 'nama', 'username']);
-    session()->flush();
-
-    return redirect()->route('home'); // ke landing page
-}
+    // ===============        ======
+    // LOGOUT
+    // =====================
+    public function logout()
+    {
+        session()->flush();
+        return redirect('/loginpenyewa');
+    }
 }
